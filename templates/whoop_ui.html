@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<style>
+  :root {
+    --bg-oled: #060709;
+    --card-bg: linear-gradient(145deg, #16181f, #0d0f13);
+    --border-subtle: rgba(255, 255, 255, 0.07);
+    --sleep-blue: #7dd3fc;
+    --rec-green: #16e065;
+    --rec-yellow: #fbbf24;
+    --rec-red: #f87171;
+    --strain-blue: #0091ff;
+    --text-muted: #8e95a5;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", sans-serif;
+  }
+
+  body {
+    background-color: var(--bg-oled);
+    color: #ffffff;
+    overflow-x: hidden;
+    padding-bottom: 90px;
+  }
+
+  .app-shell {
+    max-width: 440px;
+    margin: 0 auto;
+    padding: 12px 16px;
+  }
+
+  /* TOP BAR */
+  .top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+
+  .avatar-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #272b36, #14161c);
+    border: 1.5px solid rgba(255,255,255,0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 13px;
+    color: #fff;
+  }
+
+  .date-pill {
+    background: #171920;
+    border: 1px solid var(--border-subtle);
+    border-radius: 20px;
+    padding: 5px 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1px;
+  }
+
+  .band-status {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-muted);
+  }
+
+  .band-icon {
+    width: 16px;
+    height: 24px;
+    border: 1.5px solid #fff;
+    border-radius: 5px;
+    position: relative;
+  }
+
+  .band-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    position: absolute;
+    top: -2px;
+    right: -3px;
+  }
+
+  .brand-header {
+    text-align: center;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 4.5px;
+    margin-bottom: 18px;
+    color: #f3f4f6;
+  }
+
+  /* 3 ANILLOS ANIMADOS SVG */
+  .rings-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 22px;
+  }
+
+  .ring-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+    transition: transform 0.2s;
+  }
+
+  .ring-box:active { transform: scale(0.95); }
+
+  .svg-wrap {
+    position: relative;
+    width: 108px;
+    height: 108px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  svg.progress-ring {
+    width: 108px;
+    height: 108px;
+    transform: rotate(-90deg);
+  }
+
+  circle.ring-bg {
+    fill: none;
+    stroke: rgba(255, 255, 255, 0.08);
+    stroke-width: 8.5;
+  }
+
+  circle.ring-fill {
+    fill: none;
+    stroke-width: 8.5;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 1.3s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .ring-number {
+    position: absolute;
+    font-size: 23px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+  }
+
+  .ring-label {
+    margin-top: 8px;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.2px;
+    color: #d1d5db;
+  }
+
+  /* MONITOR CARDS (HEALTH & STRESS) */
+  .monitors-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 22px;
+  }
+
+  .glass-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border-subtle);
+    border-radius: 16px;
+    padding: 14px;
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+
+  .card-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    color: #e5e7eb;
+    margin-bottom: 12px;
+    line-height: 1.3;
+  }
+
+  .badge-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .status-square {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 13px;
+  }
+
+  /* MY DAY / DAILY OUTLOOK */
+  .section-title {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+
+  .outlook-pill {
+    background: var(--card-bg);
+    border: 1px solid var(--border-subtle);
+    border-radius: 16px;
+    padding: 14px 16px;
+    margin-bottom: 18px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.6);
+  }
+
+  .outlook-top {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 6px;
+  }
+
+  .w-badge {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 1.5px solid #38bdf8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 900;
+  }
+
+  /* HEALTHSPAN ORB (CANVAS DE PARTÍCULAS 3D IDÉNTICO A LA FOTO) */
+  .healthspan-card {
+    background: radial-gradient(circle at 50% 42%, #062b19 0%, #090c0e 70%);
+    border: 1px solid rgba(22, 224, 101, 0.25);
+    border-radius: 24px;
+    padding: 20px 16px;
+    text-align: center;
+    margin-bottom: 18px;
+    box-shadow: 0 18px 40px rgba(0,0,0,0.85);
+    position: relative;
+  }
+
+  .orb-wrapper {
+    position: relative;
+    width: 220px;
+    height: 220px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  canvas#particleOrb {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 220px;
+    height: 220px;
+  }
+
+  .orb-center-text {
+    position: relative;
+    z-index: 2;
+  }
+
+  .whoop-age-num {
+    font-size: 42px;
+    font-weight: 800;
+    line-height: 1;
+    text-shadow: 0 4px 15px rgba(0,0,0,0.9);
+  }
+
+  .whoop-age-lbl {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    color: #d1d5db;
+    margin-top: 6px;
+  }
+
+  .whoop-age-diff {
+    font-size: 12px;
+    font-weight: 700;
+    color: #16e065;
+    margin-top: 4px;
+  }
+
+  /* PACE OF AGING SLIDER */
+  .pace-box {
+    margin-top: 12px;
+    text-align: left;
+    padding: 0 8px;
+  }
+
+  .pace-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 6px;
+  }
+
+  .pace-ticks {
+    height: 18px;
+    background: repeating-linear-gradient(90deg, rgba(255,255,255,0.25) 0px, rgba(255,255,255,0.25) 1px, transparent 1px, transparent 6px);
+    position: relative;
+    border-radius: 4px;
+  }
+
+  .pace-marker {
+    position: absolute;
+    top: -4px;
+    width: 3px;
+    height: 26px;
+    background: #ffffff;
+    box-shadow: 0 0 10px #ffffff;
+    border-radius: 2px;
+  }
+
+  /* ACTIVIDADES Y PASOS */
+  .activity-item {
+    background: #14171e;
+    border: 1px solid var(--border-subtle);
+    border-radius: 14px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+
+  .act-pill {
+    background: var(--strain-blue);
+    color: #fff;
+    font-weight: 800;
+    font-size: 14px;
+    padding: 7px 14px;
+    border-radius: 10px;
+    min-width: 68px;
+    text-align: center;
+  }
+
+  /* BOTTOM NAV BAR FIJA */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: rgba(11, 13, 17, 0.92);
+    backdrop-filter: blur(14px);
+    border-top: 1px solid rgba(255,255,255,0.08);
+    display: flex;
+    justify-content: space-around;
+    padding: 10px 0 16px 0;
+    z-index: 99;
+  }
+
+  .nav-tab {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    font-size: 10px;
+    font-weight: 700;
+    color: #6b7280;
+    cursor: pointer;
+  }
+
+  .nav-tab.active { color: #ffffff; }
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+  <!-- TOP HEADER -->
+  <div class="top-bar">
+    <div class="avatar-btn">HO</div>
+    <div class="date-pill">
+      <span style="color:#8e95a5;">‹</span>
+      <span>TODAY</span>
+      <span style="color:#8e95a5;">›</span>
+    </div>
+    <div class="band-status">
+      <span id="syncText">--</span>
+      <div class="band-icon">
+        <div class="band-dot" id="syncDot"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="brand-header">WHOOP</div>
+
+  <!-- 3 ANILLOS PRINCIPALES -->
+  <div class="rings-row">
+    <!-- SLEEP -->
+    <div class="ring-box">
+      <div class="svg-wrap">
+        <svg class="progress-ring" viewBox="0 0 108 108">
+          <circle class="ring-bg" cx="54" cy="54" r="45"></circle>
+          <circle class="ring-fill" id="ringSleep" cx="54" cy="54" r="45" stroke="#85a9c9" stroke-dasharray="282.7" stroke-dashoffset="282.7"></circle>
+        </svg>
+        <div class="ring-number" id="valSleep">0%</div>
+      </div>
+      <div class="ring-label">SLEEP ›</div>
+    </div>
+
+    <!-- RECOVERY -->
+    <div class="ring-box">
+      <div class="svg-wrap">
+        <svg class="progress-ring" viewBox="0 0 108 108">
+          <circle class="ring-bg" cx="54" cy="54" r="45"></circle>
+          <circle class="ring-fill" id="ringRec" cx="54" cy="54" r="45" stroke="#16e065" stroke-dasharray="282.7" stroke-dashoffset="282.7"></circle>
+        </svg>
+        <div class="ring-number" id="valRec">0%</div>
+      </div>
+      <div class="ring-label">RECOVERY ›</div>
+    </div>
+
+    <!-- STRAIN -->
+    <div class="ring-box">
+      <div class="svg-wrap">
+        <svg class="progress-ring" viewBox="0 0 108 108">
+          <circle class="ring-bg" cx="54" cy="54" r="45"></circle>
+          <circle class="ring-fill" id="ringStrain" cx="54" cy="54" r="45" stroke="#0091ff" stroke-dasharray="282.7" stroke-dashoffset="282.7"></circle>
+        </svg>
+        <div class="ring-number" id="valStrain">0.0</div>
+      </div>
+      <div class="ring-label">STRAIN ›</div>
+    </div>
+  </div>
+
+  <!-- HEALTH & STRESS MONITORS -->
+  <div class="monitors-grid">
+    <div class="glass-card">
+      <div class="card-head"><span>HEALTH<br>MONITOR</span><span>›</span></div>
+      <div class="badge-row">
+        <div class="status-square" style="background: rgba(22,224,101,0.15); color: #16e065;">✓</div>
+        <div>
+          <div style="font-size:11px; font-weight:800; color:#16e065;" id="hmStatus">WAITING</div>
+          <div style="font-size:11px; color:#9ca3af;" id="hmSub">RHR: -- bpm</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="glass-card">
+      <div class="card-head"><span>STRESS<br>MONITOR</span><span>›</span></div>
+      <div class="badge-row">
+        <div class="status-square" style="background: rgba(251,191,36,0.15); color: #fbbf24;" id="stressVal">0.0</div>
+        <div>
+          <div style="font-size:11px; font-weight:800; color:#fbbf24;" id="stressLbl">OFFLINE</div>
+          <div style="font-size:11px; color:#9ca3af;" id="stepsSub">0 pasos</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MY DAY & COACH -->
+  <div class="section-title">My Day</div>
+  <div class="outlook-pill">
+    <div class="outlook-top">
+      <div class="w-badge">W</div>
+      <div style="font-size:13px; font-weight:700;" id="coachTitle">Daily Outlook</div>
+    </div>
+    <div style="font-size:12px; color:#9ca3af; line-height:1.45;" id="coachMsg">Sincroniza tu Mi Band para generar tu recomendación fisiológica.</div>
+  </div>
+
+  <!-- HEALTHSPAN / WHOOP AGE (ORBE DE PARTÍCULAS ANIMADO) -->
+  <div class="healthspan-card">
+    <div style="font-size:11px; font-weight:800; letter-spacing:2px; color:#d1d5db; margin-bottom:4px;">HEALTHSPAN</div>
+    <div style="font-size:10px; color:#8e95a5; margin-bottom:10px;">Cálculo basado en VO2 Max y RHR</div>
+    
+    <div class="orb-wrapper">
+      <canvas id="particleOrb" width="220" height="220"></canvas>
+      <div class="orb-center-text">
+        <div class="whoop-age-num" id="bioAgeVal">--</div>
+        <div class="whoop-age-lbl">WHOOP AGE</div>
+        <div class="whoop-age-diff" id="bioAgeDiff">Esperando datos</div>
+      </div>
+    </div>
+
+    <div class="pace-box">
+      <div class="pace-header">
+        <span style="font-size:10px; font-weight:800; letter-spacing:1px; color:#9ca3af;">PACE OF AGING</span>
+        <span style="font-size:18px; font-weight:800;" id="paceVal">1.0x</span>
+      </div>
+      <div class="pace-ticks">
+        <div class="pace-marker" id="paceMarker" style="left: 50%;"></div>
+      </div>
+      <div style="display:flex; justify-content:space-between; font-size:9px; color:#6b7280; margin-top:4px;">
+        <span>-1.0x (Slow)</span>
+        <span>1.0x</span>
+        <span>3.0x (Fast)</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- TODAY'S ACTIVITIES -->
+  <div class="glass-card">
+    <div style="display:flex; justify-content:space-between; font-size:11px; font-weight:800; letter-spacing:1.2px; color:#d1d5db; margin-bottom:12px;">
+      <span>TODAY'S ACTIVITIES</span>
+      <span id="calBadge" style="color:#f97316;">0 kcal</span>
+    </div>
+    <div id="activitiesList"></div>
+  </div>
+</div>
+
+<!-- BOTTOM BAR -->
+<div class="bottom-nav">
+  <div class="nav-tab active"><span>⌂</span><span>Home</span></div>
+  <div class="nav-tab"><span>📋</span><span>Plan</span></div>
+  <div class="nav-tab"><span>👥</span><span>Community</span></div>
+  <div class="nav-tab"><span>☰</span><span>More</span></div>
+</div>
+
+<script>
+  // PAYLOAD INYECTADO DESDE PYTHON
+  const DATA = __PAYLOAD_JSON__;
+
+  // 1. Actualizar Anillos SVG con animación suave
+  const CIRC = 282.7;
+  function setRing(elId, val, maxVal, color) {
+    const el = document.getElementById(elId);
+    const pct = Math.max(0, Math.min(1, val / maxVal));
+    if (color) el.style.stroke = color;
+    setTimeout(() => {
+      el.style.strokeDashoffset = CIRC * (1 - pct);
+    }, 120);
+  }
+
+  document.getElementById("syncText").innerText = DATA.is_connected ? "SYNC" : "OFF";
+  document.getElementById("syncDot").style.background = DATA.is_connected ? "#16e065" : "#f87171";
+
+  document.getElementById("valSleep").innerText = DATA.sleep_score + "%";
+  setRing("ringSleep", DATA.sleep_score, 100, "#85a9c9");
+
+  const recColor = DATA.recovery >= 67 ? "#16e065" : (DATA.recovery >= 34 ? "#fbbf24" : "#f87171");
+  document.getElementById("valRec").innerText = DATA.recovery + "%";
+  setRing("ringRec", DATA.recovery, 100, recColor);
+
+  document.getElementById("valStrain").innerText = DATA.strain.toFixed(1);
+  setRing("ringStrain", DATA.strain, 21, "#0091ff");
+
+  // 2. Actualizar Monitores
+  if (DATA.is_connected) {
+    document.getElementById("hmStatus").innerText = "WITHIN RANGE";
+    document.getElementById("hmSub").innerText = `RHR: ${DATA.rhr} bpm`;
+    document.getElementById("stressVal").innerText = DATA.stress_score.toFixed(1);
+    document.getElementById("stressLbl").innerText = DATA.stress_label;
+  }
+  document.getElementById("stepsSub").innerText = `${DATA.steps.toLocaleString()} pasos`;
+  document.getElementById("calBadge").innerText = `${DATA.calories.toLocaleString()} kcal`;
+
+  // 3. Coach & Healthspan
+  document.getElementById("coachTitle").innerText = DATA.coach_title;
+  document.getElementById("coachMsg").innerText = DATA.coach_msg;
+
+  if (DATA.bio_age > 0) {
+    document.getElementById("bioAgeVal").innerText = DATA.bio_age.toFixed(1);
+    const diff = DATA.age_diff;
+    document.getElementById("bioAgeDiff").innerText = diff >= 0 ? `${diff} years younger` : `${Math.abs(diff)} years older`;
+    document.getElementById("paceVal").innerText = DATA.pace_of_aging.toFixed(1) + "x";
+    const markerPct = Math.max(5, Math.min(95, ((DATA.pace_of_aging - 0.4) / 1.4) * 100));
+    document.getElementById("paceMarker").style.left = markerPct + "%";
+  }
+
+  // 4. Actividades
+  const actContainer = document.getElementById("activitiesList");
+  let actHtml = "";
+  if (DATA.sleep_hours > 0) {
+    actHtml += `
+      <div class="activity-item">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <div class="act-pill" style="background:#85a9c9; color:#060709;">☾ ${DATA.sleep_hours}h</div>
+          <div style="font-size:13px; font-weight:800;">SLEEP</div>
+        </div>
+        <div style="font-size:11px; color:#8e95a5;">${DATA.sleep_score}% eff</div>
+      </div>`;
+  }
+  if (DATA.activities && DATA.activities.length > 0) {
+    DATA.activities.forEach(a => {
+      actHtml += `
+        <div class="activity-item">
+          <div style="display:flex; align-items:center; gap:12px;">
+            <div class="act-pill">⚡ ${a.strain}</div>
+            <div>
+              <div style="font-size:13px; font-weight:800;">${a.name.toUpperCase()}</div>
+              <div style="font-size:11px; color:#8e95a5;">${a.duration} min • ${a.avg_hr} bpm</div>
+            </div>
+          </div>
+          <div style="font-size:11px; color:#8e95a5;">${a.time || 'Hoy'}</div>
+        </div>`;
+    });
+  }
+  if (!actHtml) {
+    actHtml = `<div style="text-align:center; padding:18px; color:#6b7280; font-size:12px; border:1px dashed rgba(255,255,255,0.1); border-radius:12px;">Sin sesiones registradas hoy. Sincroniza tu pulsera.</div>`;
+  }
+  actContainer.innerHTML = actHtml;
+
+  // 5. ANIMACIÓN CANVAS DE PARTÍCULAS DEL ORBE VERDE (Idéntico a Whoop Healthspan)
+  const canvas = document.getElementById("particleOrb");
+  const ctx = canvas.getContext("2d");
+  const particles = [];
+  for (let i = 0; i < 160; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const radius = 64 + Math.random() * 34;
+    particles.push({
+      angle: angle,
+      radius: radius,
+      speed: (0.002 + Math.random() * 0.006) * (Math.random() > 0.5 ? 1 : -1),
+      size: 1 + Math.random() * 2.4,
+      alpha: 0.25 + Math.random() * 0.75
+    });
+  }
+
+  function animateOrb() {
+    ctx.clearRect(0, 0, 220, 220);
+    // Halo radial
+    const grad = ctx.createRadialGradient(110, 110, 52, 110, 110, 102);
+    grad.addColorStop(0, "rgba(22, 224, 101, 0.02)");
+    grad.addColorStop(0.6, "rgba(22, 224, 101, 0.28)");
+    grad.addColorStop(1, "rgba(22, 224, 101, 0.0)");
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(110, 110, 102, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Partículas orbitando
+    particles.forEach(p => {
+      p.angle += p.speed;
+      const x = 110 + Math.cos(p.angle) * p.radius;
+      const y = 110 + Math.sin(p.angle) * p.radius;
+      ctx.fillStyle = `rgba(52, 245, 130, ${p.alpha})`;
+      ctx.beginPath();
+      ctx.arc(x, y, p.size, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    requestAnimationFrame(animateOrb);
+  }
+  animateOrb();
+</script>
+</body>
+</html>
