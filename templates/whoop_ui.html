@@ -3,18 +3,24 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg-oled: #050608;
-    --surface-1: #0e1015;
-    --surface-2: #151821;
-    --border-glass: rgba(255, 255, 255, 0.08);
+    --bg-oled: #040507;
+    --surface-1: #0c0e13;
+    --surface-2: #13161f;
+    --border-glass: rgba(255, 255, 255, 0.07);
     --sleep-color: #7dd3fc;
     --rec-green: #16e065;
     --rec-yellow: #fbbf24;
     --rec-red: #f87171;
     --strain-blue: #0091ff;
-    --text-dim: #7c8496;
+    --text-dim: #737b8c;
+    --font-ui: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-display: 'Space Grotesk', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
   }
 
   * {
@@ -22,12 +28,12 @@
     margin: 0;
     padding: 0;
     -webkit-tap-highlight-color: transparent;
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", sans-serif;
   }
 
   html, body {
     background-color: var(--bg-oled);
-    color: #ffffff;
+    color: #f8fafc;
+    font-family: var(--font-ui);
     width: 100%;
     min-height: 100vh;
     overflow-x: hidden;
@@ -36,54 +42,57 @@
   .app-container {
     max-width: 440px;
     margin: 0 auto;
-    padding: 14px 16px 98px 16px;
+    padding: 14px 16px 104px 16px;
   }
 
   .view-section {
     display: none;
-    animation: fadeIn 0.22s ease-out;
+    animation: fadeSlide 0.24s cubic-bezier(0.16, 1, 0.3, 1);
   }
   .view-section.active {
     display: block;
   }
 
-  @keyframes fadeIn {
-    from { opacity: 0; transform: translateY(6px); }
+  @keyframes fadeSlide {
+    from { opacity: 0; transform: translateY(8px); }
     to { opacity: 1; transform: translateY(0); }
   }
 
-  /* HEADER */
+  /* HEADER GLOBAL */
   .top-nav {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 14px;
+    margin-bottom: 12px;
   }
 
   .profile-chip {
     width: 34px;
     height: 34px;
     border-radius: 50%;
-    background: linear-gradient(135deg, #1f2430, #111319);
-    border: 1px solid rgba(255,255,255,0.18);
+    background: linear-gradient(145deg, #1b1f2b, #0e1016);
+    border: 1px solid rgba(255,255,255,0.16);
     display: flex;
     align-items: center;
     justify-content: center;
+    font-family: var(--font-display);
     font-size: 12px;
-    font-weight: 800;
+    font-weight: 700;
+    letter-spacing: 0.5px;
   }
 
   .date-selector {
-    background: #13161e;
+    background: #10131b;
     border: 1px solid var(--border-glass);
     border-radius: 20px;
     padding: 6px 14px;
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
+    font-family: var(--font-mono);
     font-size: 11px;
-    font-weight: 800;
-    letter-spacing: 1px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
     cursor: pointer;
   }
 
@@ -91,12 +100,13 @@
     display: flex;
     align-items: center;
     gap: 6px;
-    background: #11131a;
+    background: #10131b;
     border: 1px solid var(--border-glass);
     padding: 5px 10px;
     border-radius: 14px;
-    font-size: 10px;
-    font-weight: 800;
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    font-weight: 700;
     color: var(--text-dim);
   }
 
@@ -109,21 +119,57 @@
 
   .logo-title {
     text-align: center;
-    font-size: 14px;
-    font-weight: 800;
-    letter-spacing: 5px;
-    color: #f9fafb;
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 6px;
+    color: #ffffff;
     margin-bottom: 18px;
   }
 
-  /* CARDS 3D */
+  /* BARRA DE REGRESO EN SUBVISTAS */
+  .subview-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+
+  .back-btn {
+    background: #131722;
+    border: 1px solid rgba(255,255,255,0.12);
+    color: #ffffff;
+    border-radius: 12px;
+    padding: 7px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .back-btn:active { background: #1e2436; }
+
+  .subview-title {
+    font-family: var(--font-display);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1.8px;
+    color: #9ca3af;
+    text-transform: uppercase;
+  }
+
+  /* TARJETAS */
   .pro-card {
-    background: linear-gradient(160deg, #151822 0%, #0c0e13 100%);
+    background: linear-gradient(165deg, #131620 0%, #0a0c10 100%);
     border: 1px solid var(--border-glass);
-    border-radius: 20px;
+    border-radius: 22px;
     padding: 16px;
     margin-bottom: 14px;
-    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.07);
   }
 
   .card-label {
@@ -165,7 +211,7 @@
     width: 106px;
     height: 106px;
     transform: rotate(-90deg);
-    filter: drop-shadow(0 4px 10px rgba(0,0,0,0.6));
+    filter: drop-shadow(0 4px 12px rgba(0,0,0,0.65));
   }
 
   circle.track {
@@ -183,8 +229,9 @@
 
   .ring-val {
     position: absolute;
+    font-family: var(--font-display);
     font-size: 22px;
-    font-weight: 800;
+    font-weight: 700;
     letter-spacing: -0.5px;
   }
 
@@ -192,11 +239,11 @@
     margin-top: 8px;
     font-size: 10px;
     font-weight: 800;
-    letter-spacing: 1.2px;
-    color: #d1d5db;
+    letter-spacing: 1.3px;
+    color: #cbd5e1;
   }
 
-  /* DUAL GRID */
+  /* GRID DUAL */
   .dual-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -205,7 +252,7 @@
   }
 
   .monitor-box {
-    background: linear-gradient(160deg, #141720 0%, #0b0d12 100%);
+    background: linear-gradient(165deg, #131620 0%, #0a0c10 100%);
     border: 1px solid var(--border-glass);
     border-radius: 18px;
     padding: 14px;
@@ -214,32 +261,33 @@
   }
 
   .icon-badge {
-    width: 32px;
-    height: 32px;
+    width: 34px;
+    height: 34px;
     border-radius: 10px;
     display: flex;
     align-items: center;
     justify-content: center;
+    font-family: var(--font-mono);
     font-weight: 800;
-    font-size: 13px;
+    font-size: 12px;
   }
 
-  /* ORBE HEALTHSPAN 3D */
+  /* ORBE HEALTHSPAN 3D DIRECTO EN HOME */
   .healthspan-hero {
-    background: radial-gradient(circle at 50% 42%, #06301c 0%, #080b0e 72%);
-    border: 1px solid rgba(22, 224, 101, 0.28);
+    background: radial-gradient(circle at 50% 42%, #062b19 0%, #080a0e 74%);
+    border: 1px solid rgba(22, 224, 101, 0.25);
     border-radius: 26px;
-    padding: 22px 16px;
+    padding: 20px 16px;
     text-align: center;
-    margin-bottom: 16px;
+    margin-bottom: 14px;
     box-shadow: 0 20px 45px rgba(0,0,0,0.85), inset 0 1px 1px rgba(255,255,255,0.12);
   }
 
   .orb-stage {
     position: relative;
-    width: 230px;
-    height: 230px;
-    margin: 6px auto;
+    width: 220px;
+    height: 220px;
+    margin: 4px auto;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -248,8 +296,8 @@
   canvas#bioCanvas {
     position: absolute;
     inset: 0;
-    width: 230px;
-    height: 230px;
+    width: 220px;
+    height: 220px;
   }
 
   .orb-readout {
@@ -258,18 +306,20 @@
   }
 
   .age-big {
+    font-family: var(--font-display);
     font-size: 46px;
-    font-weight: 800;
+    font-weight: 700;
     line-height: 1;
-    letter-spacing: -1px;
+    letter-spacing: -1.5px;
     text-shadow: 0 4px 18px rgba(0,0,0,0.9);
   }
 
   .age-tag {
+    font-family: var(--font-mono);
     font-size: 10px;
-    font-weight: 800;
+    font-weight: 700;
     letter-spacing: 2.2px;
-    color: #d1d5db;
+    color: #cbd5e1;
     margin-top: 6px;
   }
 
@@ -281,15 +331,15 @@
   }
 
   .pace-meter {
-    margin-top: 14px;
-    padding: 12px;
-    background: rgba(0,0,0,0.35);
+    margin-top: 12px;
+    padding: 11px 12px;
+    background: rgba(0,0,0,0.38);
     border-radius: 14px;
     border: 1px solid rgba(255,255,255,0.05);
   }
 
   .ticks-bar {
-    height: 18px;
+    height: 16px;
     margin: 8px 0 4px 0;
     background: repeating-linear-gradient(90deg, rgba(255,255,255,0.22) 0px, rgba(255,255,255,0.22) 1.5px, transparent 1.5px, transparent 7px);
     position: relative;
@@ -299,13 +349,128 @@
     position: absolute;
     top: -4px;
     width: 3px;
-    height: 26px;
+    height: 24px;
     background: #ffffff;
     box-shadow: 0 0 12px #ffffff;
     border-radius: 2px;
   }
 
-  /* GRÁFICA DE TENDENCIAS 7 DÍAS (CANVAS) */
+  /* BOTÓN FLOTANTE / ACCIÓN RÁPIDA JOURNAL */
+  .journal-trigger-btn {
+    width: 100%;
+    background: linear-gradient(135deg, #161b26 0%, #0e1118 100%);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    border-radius: 18px;
+    padding: 14px 16px;
+    color: #ffffff;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+    cursor: pointer;
+    box-shadow: 0 10px 24px rgba(0,0,0,0.6);
+  }
+
+  /* MODAL BOTTOM SHEET NATIVO PARA DAILY JOURNAL */
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.78);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    z-index: 2000;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .bottom-sheet {
+    width: 100%;
+    max-width: 440px;
+    background: linear-gradient(180deg, #161a24 0%, #0b0d12 100%);
+    border-top: 1px solid rgba(255,255,255,0.14);
+    border-radius: 26px 26px 0 0;
+    padding: 20px 20px 32px 20px;
+    animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  @keyframes slideUp {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+  }
+
+  .rpe-pills {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 6px;
+    margin: 10px 0 18px 0;
+  }
+
+  .rpe-btn {
+    background: #10131c;
+    border: 1px solid rgba(255,255,255,0.08);
+    color: #9ca3af;
+    border-radius: 10px;
+    padding: 9px 0;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .rpe-btn.selected {
+    background: #0091ff;
+    color: #ffffff;
+    border-color: #38bdf8;
+    box-shadow: 0 0 14px rgba(0, 145, 255, 0.45);
+  }
+
+  .habit-toggles {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+
+  .habit-chip {
+    background: #10131c;
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 14px;
+    padding: 12px 8px;
+    text-align: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: #9ca3af;
+    cursor: pointer;
+  }
+  .habit-chip.active-green {
+    background: rgba(22, 224, 101, 0.15);
+    border-color: #16e065;
+    color: #16e065;
+  }
+  .habit-chip.active-warn {
+    background: rgba(251, 191, 36, 0.15);
+    border-color: #fbbf24;
+    color: #fbbf24;
+  }
+
+  .save-sheet-btn {
+    width: 100%;
+    background: #16e065;
+    color: #040507;
+    border: none;
+    border-radius: 14px;
+    padding: 14px;
+    font-family: var(--font-display);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+  }
+
+  /* GRÁFICA & CALENDARIO */
   canvas#trendChart {
     width: 100%;
     height: 165px;
@@ -313,7 +478,6 @@
     display: block;
   }
 
-  /* CALENDARIO */
   .cal-grid {
     display: grid;
     grid-template-columns: repeat(7, 1fr);
@@ -338,6 +502,7 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
+    font-family: var(--font-mono);
     font-size: 12px;
     font-weight: 700;
     cursor: pointer;
@@ -355,15 +520,15 @@
     margin-top: 3px;
   }
 
-  /* BOTTOM DOCK */
+  /* BOTTOM DOCK (3 BOTONES LIMPIOS: HOME, TRENDS, HISTORIAL) */
   .bottom-dock {
     position: fixed;
     bottom: 0;
     left: 0;
     right: 0;
-    background: rgba(9, 11, 15, 0.95);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
+    background: rgba(8, 10, 14, 0.94);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
     border-top: 1px solid rgba(255,255,255,0.08);
     display: flex;
     justify-content: space-around;
@@ -379,16 +544,16 @@
     flex-direction: column;
     align-items: center;
     gap: 4px;
-    font-size: 10px;
+    font-size: 10.5px;
     font-weight: 700;
     cursor: pointer;
-    padding: 4px 12px;
+    padding: 4px 20px;
   }
 
   .dock-btn.active { color: #ffffff; }
   .dock-btn svg {
-    width: 20px;
-    height: 20px;
+    width: 21px;
+    height: 21px;
     stroke: currentColor;
     fill: none;
     stroke-width: 2;
@@ -398,7 +563,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    background: #11141c;
+    background: #10131b;
     border: 1px solid rgba(255,255,255,0.05);
     border-radius: 14px;
     padding: 12px 14px;
@@ -408,9 +573,10 @@
   .strain-tag {
     background: var(--strain-blue);
     color: #ffffff;
+    font-family: var(--font-mono);
     font-weight: 800;
-    font-size: 13px;
-    padding: 6px 12px;
+    font-size: 12.5px;
+    padding: 6px 11px;
     border-radius: 10px;
     min-width: 64px;
     text-align: center;
@@ -448,9 +614,9 @@
   <div class="top-nav">
     <div class="profile-chip">HO</div>
     <div class="date-selector" onclick="switchTab('calendar')">
-      <span style="color:#7c8496;">‹</span>
+      <span style="color:#737b8c;">‹</span>
       <span id="headerDateLabel">TODAY</span>
-      <span style="color:#7c8496;">›</span>
+      <span style="color:#737b8c;">›</span>
     </div>
     <div class="device-pill">
       <div class="live-dot" id="connDot" style="color:#f87171; background:#f87171;"></div>
@@ -461,9 +627,10 @@
   <div class="logo-title">WHOOP</div>
 
   <!-- ========================================================= -->
-  <!-- PESTAÑA 1: HOME                                           -->
+  <!-- PESTAÑA 1: HOME (CON ORBE HEALTHSPAN 3D INTEGRADO)        -->
   <!-- ========================================================= -->
   <div id="tab-home" class="view-section active">
+    <!-- 3 ANILLOS -->
     <div class="rings-container">
       <div class="ring-unit" onclick="switchTab('plan')">
         <div class="ring-svg-box">
@@ -476,7 +643,7 @@
         <div class="ring-name">SLEEP ›</div>
       </div>
 
-      <div class="ring-unit" onclick="switchTab('healthspan')">
+      <div class="ring-unit" onclick="switchTab('plan')">
         <div class="ring-svg-box">
           <svg class="whoop-ring" viewBox="0 0 106 106">
             <circle class="track" cx="53" cy="53" r="44"></circle>
@@ -501,7 +668,7 @@
 
     <!-- MONITORES -->
     <div class="dual-grid">
-      <div class="monitor-box" onclick="switchTab('healthspan')">
+      <div class="monitor-box" onclick="switchTab('plan')">
         <div class="card-label" style="margin-bottom:10px;"><span>HEALTH<br>MONITOR</span><span>›</span></div>
         <div style="display:flex; align-items:center; gap:10px;">
           <div class="icon-badge" style="background:rgba(22,224,101,0.14); color:#16e065;">♥</div>
@@ -512,8 +679,8 @@
         </div>
       </div>
 
-      <div class="monitor-box" onclick="switchTab('plan')">
-        <div class="card-label" style="margin-bottom:10px;"><span>MUSCULAR &<br>CARDIO LOAD</span><span>›</span></div>
+      <div class="monitor-box" onclick="openJournalModal()">
+        <div class="card-label" style="margin-bottom:10px;"><span>MUSCULAR &<br>CARDIO LOAD</span><span>+</span></div>
         <div style="display:flex; align-items:center; gap:10px;">
           <div class="icon-badge" style="background:rgba(0,145,255,0.16); color:#38bdf8;" id="muscBadge">0.0</div>
           <div>
@@ -524,96 +691,79 @@
       </div>
     </div>
 
-    <!-- COACH -->
-    <div class="pro-card">
-      <div class="card-label" style="margin-bottom:8px;">
-        <span style="color:#38bdf8;">⚡ DAILY OUTLOOK • AI COACH</span>
-        <span onclick="switchTab('plan')" style="cursor:pointer; color:#fff;">TENDENCIAS ›</span>
-      </div>
-      <div style="font-size:15px; font-weight:800; margin-bottom:4px;" id="coachHead">--</div>
-      <div style="font-size:12px; color:#9ca3af; line-height:1.45;" id="coachBody">--</div>
-    </div>
-
-    <!-- HEALTHSPAN PREVIEW -->
-    <div class="pro-card" onclick="switchTab('healthspan')" style="cursor:pointer; background: radial-gradient(circle at right, rgba(22,224,101,0.14), #0c0e13 70%); border-color: rgba(22,224,101,0.25);">
-      <div class="card-label">
-        <span style="color:#16e065;">🧬 HEALTHSPAN & WHOOP AGE</span>
-        <span>ABRIR 3D ›</span>
-      </div>
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px;">
-        <div>
-          <div style="font-size:28px; font-weight:800;" id="homeBioAge">-- <span style="font-size:12px; font-weight:600; color:#9ca3af;">años</span></div>
-          <div style="font-size:11px; color:#16e065; font-weight:700;" id="homeBioDiff">Sincroniza RHR para calcular</div>
-        </div>
-        <div style="text-align:right;">
-          <div style="font-size:10px; color:#7c8496; font-weight:800;">PACE OF AGING</div>
-          <div style="font-size:20px; font-weight:800;" id="homePace">1.0x</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- ACTIVIDADES -->
-    <div class="pro-card">
-      <div class="card-label">
-        <span>TODAY'S ACTIVITIES & JOURNAL</span>
-        <span id="homeCals" style="color:#fb923c;">0 kcal</span>
-      </div>
-      <div id="homeActivities"></div>
-    </div>
-  </div>
-
-  <!-- ========================================================= -->
-  <!-- PESTAÑA 2: AGE 3D (HEALTHSPAN)                            -->
-  <!-- ========================================================= -->
-  <div id="tab-healthspan" class="view-section">
+    <!-- HEALTHSPAN ORBE 3D DE REGRESO EN LA VISTA PRINCIPAL -->
     <div class="healthspan-hero">
-      <div style="font-size:11px; font-weight:800; letter-spacing:2.5px; color:#d1d5db;">HEALTHSPAN</div>
-      <div style="font-size:11px; color:#7c8496; margin-top:2px;">Edad Cronológica: 23.0 años</div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:2px;">
+        <span style="font-family:var(--font-display); font-size:11px; font-weight:700; letter-spacing:2px; color:#d1d5db;">HEALTHSPAN</span>
+        <span style="font-family:var(--font-mono); font-size:10px; color:#737b8c;" id="bioHrvInline">HRV: -- ms</span>
+      </div>
 
       <div class="orb-stage">
-        <canvas id="bioCanvas" width="230" height="230"></canvas>
+        <canvas id="bioCanvas" width="220" height="220"></canvas>
         <div class="orb-readout">
           <div class="age-big" id="orbAgeNum">--</div>
           <div class="age-tag">WHOOP AGE</div>
-          <div class="age-delta" id="orbAgeDelta">Esperando métricas</div>
+          <div class="age-delta" id="orbAgeDelta">Edad real: 23.0 años</div>
         </div>
       </div>
 
       <div class="pace-meter">
         <div style="display:flex; justify-content:space-between; align-items:center;">
           <span style="font-size:10px; font-weight:800; letter-spacing:1.2px; color:#9ca3af;">PACE OF AGING</span>
-          <span style="font-size:18px; font-weight:800;" id="orbPaceVal">1.0x</span>
+          <span style="font-family:var(--font-mono); font-size:17px; font-weight:800;" id="orbPaceVal">1.0x</span>
         </div>
         <div class="ticks-bar">
           <div class="ticks-needle" id="orbNeedle" style="left:50%;"></div>
         </div>
-        <div style="display:flex; justify-content:space-between; font-size:9px; color:#6b7280;">
-          <span>-1.0x (Más lento)</span>
+        <div style="display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:9px; color:#6b7280;">
+          <span>-1.0x (Lento)</span>
           <span>1.0x (Normal)</span>
-          <span>3.0x (Acelerado)</span>
+          <span>3.0x (Rápido)</span>
         </div>
       </div>
     </div>
 
-    <div class="dual-grid">
-      <div class="pro-card" style="margin-bottom:0;">
-        <div class="card-label">RHR REPOSO</div>
-        <div style="font-size:26px; font-weight:800; margin-top:6px;" id="bioRhr">-- <span style="font-size:12px; color:#7c8496;">bpm</span></div>
-        <div style="font-size:11px; color:#16e065; margin-top:4px;" id="bioRhrAvg">Prom. histórico: --</div>
+    <!-- BOTÓN NATIVO ELEGANTE PARA ABRIR DAILY JOURNAL -->
+    <button class="journal-trigger-btn" onclick="openJournalModal()">
+      <div style="display:flex; align-items:center; gap:12px;">
+        <div style="width:36px; height:36px; border-radius:12px; background:rgba(56,189,248,0.14); color:#38bdf8; display:flex; align-items:center; justify-content:center; font-size:18px; font-weight:800;">+</div>
+        <div style="text-align:left;">
+          <div style="font-size:13px; font-weight:800;">Daily Journal & Pesas</div>
+          <div style="font-size:11px; color:#9ca3af;" id="journalSummarySub">Toca para registrar RPE muscular y suplementos</div>
+        </div>
       </div>
-      <div class="pro-card" style="margin-bottom:0;">
-        <div class="card-label">HRV ESTIMADO</div>
-        <div style="font-size:26px; font-weight:800; margin-top:6px;" id="bioHrv">-- <span style="font-size:12px; color:#7c8496;">ms</span></div>
-        <div style="font-size:11px; color:#38bdf8; margin-top:4px;">Balance Autonómico</div>
+      <span style="color:#38bdf8; font-weight:800; font-size:16px;">›</span>
+    </button>
+
+    <!-- COACH -->
+    <div class="pro-card">
+      <div class="card-label" style="margin-bottom:8px;">
+        <span style="color:#38bdf8;">⚡ DAILY OUTLOOK • COACH</span>
+        <span onclick="switchTab('plan')" style="cursor:pointer; color:#fff;">VER CURVA ›</span>
       </div>
+      <div style="font-family:var(--font-display); font-size:16px; font-weight:700; margin-bottom:4px;" id="coachHead">--</div>
+      <div style="font-size:12.5px; color:#9ca3af; line-height:1.45;" id="coachBody">--</div>
+    </div>
+
+    <!-- ACTIVIDADES -->
+    <div class="pro-card">
+      <div class="card-label">
+        <span>TODAY'S ACTIVITIES</span>
+        <span id="homeCals" style="font-family:var(--font-mono); color:#fb923c;">0 kcal</span>
+      </div>
+      <div id="homeActivities"></div>
     </div>
   </div>
 
   <!-- ========================================================= -->
-  <!-- PESTAÑA 3: PLAN, TENDENCIAS 7D & CORRELACIÓN SUPLEMENTOS  -->
+  <!-- PESTAÑA 2: TRENDS (CON BOTÓN REGRESAR)                    -->
   <!-- ========================================================= -->
   <div id="tab-plan" class="view-section">
-    <!-- GRÁFICA DE TENDENCIA SEMANAL -->
+    <div class="subview-topbar">
+      <button class="back-btn" onclick="switchTab('home')">‹ Regresar</button>
+      <span class="subview-title">Trends & Coach</span>
+    </div>
+
     <div class="pro-card">
       <div class="card-label">
         <span>TENDENCIA 7 DÍAS • STRAIN VS RECOVERY</span>
@@ -626,17 +776,16 @@
       </div>
     </div>
 
-    <!-- OBJETIVO DEL DÍA -->
     <div class="pro-card">
       <div class="card-label"><span>STRAIN COACH • OBJETIVO DE HOY</span><span>0 - 21</span></div>
       <div style="margin-top:10px; display:flex; justify-content:space-between; align-items:baseline;">
         <div>
-          <span style="font-size:30px; font-weight:800; color:#0091ff;" id="planCurrentStrain">0.0</span>
+          <span style="font-family:var(--font-display); font-size:30px; font-weight:700; color:#0091ff;" id="planCurrentStrain">0.0</span>
           <span style="font-size:11px; color:#9ca3af;" id="strainBreakdown"> (Cardio + Pesas)</span>
         </div>
         <div style="text-align:right;">
-          <div style="font-size:10px; color:#7c8496; font-weight:800;">RANGO ÓPTIMO</div>
-          <div style="font-size:14px; font-weight:800; color:#38bdf8;" id="planTargetRange">0.0 - 0.0</div>
+          <div style="font-size:10px; color:#737b8c; font-weight:800;">RANGO ÓPTIMO</div>
+          <div style="font-family:var(--font-mono); font-size:14px; font-weight:800; color:#38bdf8;" id="planTargetRange">0.0 - 0.0</div>
         </div>
       </div>
 
@@ -647,55 +796,59 @@
       <div style="font-size:11px; color:#9ca3af;">Meta de sueño esta noche: <strong style="color:#7dd3fc;" id="planSleepNeed">8.0 hrs</strong></div>
     </div>
 
-    <!-- CORRELACIÓN JOURNAL (IMPACTO DE CREATINA / HÁBITOS) -->
     <div class="pro-card">
       <div class="card-label" style="margin-bottom:10px;">
-        <span>IMPACTO DE HÁBITOS (JOURNAL INSIGHTS)</span>
-        <span id="dbEngineBadge" style="color:#38bdf8;">CLOUD DB</span>
+        <span>IMPACTO DE HÁBITOS</span>
+        <span id="dbEngineBadge" style="font-family:var(--font-mono); color:#38bdf8;">CLOUD DB</span>
       </div>
       <div class="dual-grid" style="margin-bottom:10px;">
-        <div style="background:#10131a; padding:10px; border-radius:12px; border-left:3px solid #16e065;">
-          <div style="font-size:10px; color:#7c8496; font-weight:800;">CON CREATINA</div>
-          <div style="font-size:18px; font-weight:800; color:#16e065;" id="recCreatineOn">--%</div>
+        <div style="background:#10131b; padding:10px; border-radius:12px; border-left:3px solid #16e065;">
+          <div style="font-size:10px; color:#737b8c; font-weight:800;">CON CREATINA</div>
+          <div style="font-family:var(--font-display); font-size:19px; font-weight:700; color:#16e065;" id="recCreatineOn">--%</div>
           <div style="font-size:10px; color:#6b7280;">Recuperación media</div>
         </div>
-        <div style="background:#10131a; padding:10px; border-radius:12px; border-left:3px solid #646c7e;">
-          <div style="font-size:10px; color:#7c8496; font-weight:800;">SIN CREATINA</div>
-          <div style="font-size:18px; font-weight:800;" id="recCreatineOff">--%</div>
+        <div style="background:#10131b; padding:10px; border-radius:12px; border-left:3px solid #646c7e;">
+          <div style="font-size:10px; color:#737b8c; font-weight:800;">SIN CREATINA</div>
+          <div style="font-family:var(--font-display); font-size:19px; font-weight:700;" id="recCreatineOff">--%</div>
           <div style="font-size:10px; color:#6b7280;">Recuperación media</div>
         </div>
       </div>
 
       <div class="card-label" style="margin: 12px 0 8px 0;"><span>PROMEDIOS HISTÓRICOS</span><span id="dbDaysCount">0 días</span></div>
       <div class="dual-grid" style="margin-bottom:0;">
-        <div style="background:#10131a; padding:10px; border-radius:12px;">
-          <div style="font-size:10px; color:#7c8496; font-weight:800;">AVG RECOVERY</div>
-          <div style="font-size:17px; font-weight:800; color:#16e065;" id="avgRecVal">0%</div>
+        <div style="background:#10131b; padding:10px; border-radius:12px;">
+          <div style="font-size:10px; color:#737b8c; font-weight:800;">AVG RECOVERY</div>
+          <div style="font-family:var(--font-display); font-size:18px; font-weight:700; color:#16e065;" id="avgRecVal">0%</div>
         </div>
-        <div style="background:#10131a; padding:10px; border-radius:12px;">
-          <div style="font-size:10px; color:#7c8496; font-weight:800;">AVG STRAIN</div>
-          <div style="font-size:17px; font-weight:800; color:#0091ff;" id="avgStrainVal">0.0</div>
+        <div style="background:#10131b; padding:10px; border-radius:12px;">
+          <div style="font-size:10px; color:#737b8c; font-weight:800;">AVG STRAIN</div>
+          <div style="font-family:var(--font-display); font-size:18px; font-weight:700; color:#0091ff;" id="avgStrainVal">0.0</div>
         </div>
-        <div style="background:#10131a; padding:10px; border-radius:12px;">
-          <div style="font-size:10px; color:#7c8496; font-weight:800;">AVG STEPS</div>
-          <div style="font-size:17px; font-weight:800;" id="avgStepsVal">0</div>
+        <div style="background:#10131b; padding:10px; border-radius:12px;">
+          <div style="font-size:10px; color:#737b8c; font-weight:800;">AVG STEPS</div>
+          <div style="font-family:var(--font-display); font-size:18px; font-weight:700;" id="avgStepsVal">0</div>
         </div>
-        <div style="background:#10131a; padding:10px; border-radius:12px;">
-          <div style="font-size:10px; color:#7c8496; font-weight:800;">AVG CALORIES</div>
-          <div style="font-size:17px; font-weight:800; color:#fb923c;" id="avgCalsVal">0</div>
+        <div style="background:#10131b; padding:10px; border-radius:12px;">
+          <div style="font-size:10px; color:#737b8c; font-weight:800;">AVG CALORIES</div>
+          <div style="font-family:var(--font-display); font-size:18px; font-weight:700; color:#fb923c;" id="avgCalsVal">0</div>
         </div>
       </div>
     </div>
   </div>
 
   <!-- ========================================================= -->
-  <!-- PESTAÑA 4: HISTORIAL (CALENDARIO INTERACTIVO)             -->
+  <!-- PESTAÑA 3: HISTORIAL (CON BOTÓN REGRESAR)                 -->
   <!-- ========================================================= -->
   <div id="tab-calendar" class="view-section">
+    <div class="subview-topbar">
+      <button class="back-btn" onclick="switchTab('home')">‹ Regresar</button>
+      <span class="subview-title">Historial</span>
+    </div>
+
     <div class="pro-card">
       <div class="card-label">
         <span id="calMonthTitle">HISTORIAL MENSUAL</span>
-        <span style="color:#16e065;">CLOUD SYNC</span>
+        <span style="font-family:var(--font-mono); color:#16e065;">CLOUD SYNC</span>
       </div>
       <div class="cal-grid">
         <div class="cal-day-head">L</div>
@@ -712,39 +865,60 @@
     <div class="pro-card">
       <div class="card-label">
         <span id="selDateTitle">DETALLE DEL DÍA</span>
-        <span id="selRecBadge" style="color:#16e065;">--</span>
+        <span id="selRecBadge" style="font-family:var(--font-mono); color:#16e065;">--</span>
       </div>
       <div class="dual-grid" style="margin-top:12px; margin-bottom:0;">
-        <div style="background:#10131a; padding:10px; border-radius:12px;">
-          <div style="font-size:10px; color:#7c8496;">SUEÑO / SCORE</div>
-          <div style="font-size:15px; font-weight:800;" id="selSleep">--</div>
+        <div style="background:#10131b; padding:10px; border-radius:12px;">
+          <div style="font-size:10px; color:#737b8c;">SUEÑO / SCORE</div>
+          <div style="font-family:var(--font-display); font-size:15px; font-weight:700;" id="selSleep">--</div>
         </div>
-        <div style="background:#10131a; padding:10px; border-radius:12px;">
-          <div style="font-size:10px; color:#7c8496;">ESFUERZO (STRAIN)</div>
-          <div style="font-size:15px; font-weight:800; color:#0091ff;" id="selStrain">--</div>
+        <div style="background:#10131b; padding:10px; border-radius:12px;">
+          <div style="font-size:10px; color:#737b8c;">ESFUERZO (STRAIN)</div>
+          <div style="font-family:var(--font-display); font-size:15px; font-weight:700; color:#0091ff;" id="selStrain">--</div>
         </div>
-        <div style="background:#10131a; padding:10px; border-radius:12px;">
-          <div style="font-size:10px; color:#7c8496;">PASOS / KCAL</div>
-          <div style="font-size:15px; font-weight:800;" id="selSteps">--</div>
+        <div style="background:#10131b; padding:10px; border-radius:12px;">
+          <div style="font-size:10px; color:#737b8c;">PASOS / KCAL</div>
+          <div style="font-family:var(--font-display); font-size:15px; font-weight:700;" id="selSteps">--</div>
         </div>
-        <div style="background:#10131a; padding:10px; border-radius:12px;">
-          <div style="font-size:10px; color:#7c8496;">RHR / EDAD BIO</div>
-          <div style="font-size:15px; font-weight:800; color:#16e065;" id="selRhr">--</div>
+        <div style="background:#10131b; padding:10px; border-radius:12px;">
+          <div style="font-size:10px; color:#737b8c;">RHR / EDAD BIO</div>
+          <div style="font-family:var(--font-display); font-size:15px; font-weight:700; color:#16e065;" id="selRhr">--</div>
         </div>
       </div>
     </div>
   </div>
 </div>
 
-<!-- BARRA DE NAVEGACIÓN INFERIOR -->
+<!-- MODAL BOTTOM-SHEET PREMIUM PARA DAILY JOURNAL -->
+<div class="modal-backdrop" id="journalModal" onclick="closeJournalModal(event)">
+  <div class="bottom-sheet" onclick="event.stopPropagation()">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+      <div>
+        <div style="font-family:var(--font-display); font-size:17px; font-weight:700;">Daily Journal</div>
+        <div style="font-size:11px; color:#737b8c;">Registra carga muscular y hábitos de hoy</div>
+      </div>
+      <button onclick="forceCloseModal()" style="background:#181c28; border:none; color:#9ca3af; width:30px; height:30px; border-radius:50%; font-weight:800; cursor:pointer;">✕</button>
+    </div>
+
+    <div style="font-size:11px; font-weight:800; color:#cbd5e1; letter-spacing:0.8px;">ESFUERZO MUSCULAR EN PESAS (RPE 0 - 10)</div>
+    <div class="rpe-pills" id="rpeGrid"></div>
+
+    <div style="font-size:11px; font-weight:800; color:#cbd5e1; letter-spacing:0.8px; margin-bottom:8px;">SUPLEMENTACIÓN Y HÁBITOS</div>
+    <div class="habit-toggles">
+      <div class="habit-chip" id="chipCreatine" onclick="toggleHabit('creatine')">💊 Creatina</div>
+      <div class="habit-chip" id="chipProtein" onclick="toggleHabit('protein')">🥤 Proteína</div>
+      <div class="habit-chip" id="chipCaffeine" onclick="toggleHabit('caffeine')">☕ Cafeína tarde</div>
+    </div>
+
+    <button class="save-sheet-btn" onclick="submitJournal()">Guardar Registro</button>
+  </div>
+</div>
+
+<!-- BARRA INFERIOR CON SOLO 3 BOTONES: HOME, TRENDS, HISTORIAL -->
 <div class="bottom-dock">
   <button class="dock-btn active" id="nav-home" onclick="switchTab('home')">
     <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
     <span>Home</span>
-  </button>
-  <button class="dock-btn" id="nav-healthspan" onclick="switchTab('healthspan')">
-    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg>
-    <span>Age 3D</span>
   </button>
   <button class="dock-btn" id="nav-plan" onclick="switchTab('plan')">
     <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
@@ -761,7 +935,12 @@
   const TODAY = APP_STATE.today;
   const HISTORY = APP_STATE.history || [];
   const AVERAGES = APP_STATE.averages || {};
-  const JOURNAL = APP_STATE.journal || {};
+  const JOURNAL = APP_STATE.journal || { muscular_rpe: 0, creatine: 0, protein: 0, caffeine_late: 0 };
+
+  let selRpe = JOURNAL.muscular_rpe || 0;
+  let selCreatine = Boolean(JOURNAL.creatine);
+  let selProtein = Boolean(JOURNAL.protein);
+  let selCaffeine = Boolean(JOURNAL.caffeine_late);
 
   function switchTab(tabName) {
     document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
@@ -774,6 +953,49 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
+  // MODAL JOURNAL
+  function openJournalModal() {
+    renderModalState();
+    document.getElementById("journalModal").classList.add("open");
+  }
+  function closeJournalModal(e) {
+    if (e.target.id === "journalModal") forceCloseModal();
+  }
+  function forceCloseModal() {
+    document.getElementById("journalModal").classList.remove("open");
+  }
+  function toggleHabit(type) {
+    if (type === 'creatine') selCreatine = !selCreatine;
+    if (type === 'protein') selProtein = !selProtein;
+    if (type === 'caffeine') selCaffeine = !selCaffeine;
+    renderModalState();
+  }
+  function renderModalState() {
+    const grid = document.getElementById("rpeGrid");
+    grid.innerHTML = "";
+    for (let i = 0; i <= 10; i++) {
+      const btn = document.createElement("button");
+      btn.className = "rpe-btn" + (selRpe === i ? " selected" : "");
+      btn.innerText = i;
+      btn.onclick = () => { selRpe = i; renderModalState(); };
+      grid.appendChild(btn);
+    }
+    document.getElementById("chipCreatine").className = "habit-chip" + (selCreatine ? " active-green" : "");
+    document.getElementById("chipProtein").className = "habit-chip" + (selProtein ? " active-green" : "");
+    document.getElementById("chipCaffeine").className = "habit-chip" + (selCaffeine ? " active-warn" : "");
+  }
+
+  function submitJournal() {
+    const url = new URL(window.parent.location.href);
+    url.searchParams.set("save_journal", "1");
+    url.searchParams.set("rpe", selRpe);
+    url.searchParams.set("cr", selCreatine ? "1" : "0");
+    url.searchParams.set("pr", selProtein ? "1" : "0");
+    url.searchParams.set("cf", selCaffeine ? "1" : "0");
+    window.parent.location.href = url.toString();
+  }
+
+  // POBLAR UI
   const CIRC = 276.46;
   function animateRing(id, val, maxVal, color) {
     const el = document.getElementById(id);
@@ -808,27 +1030,31 @@
   document.getElementById("muscLbl").innerText = JOURNAL.muscular_rpe > 0 ? `RPE ${JOURNAL.muscular_rpe}/10` : "SIN PESAS";
   document.getElementById("stSteps").innerText = `${TODAY.steps.toLocaleString()} pasos`;
 
+  // Resumen botón Journal
+  let jTags = [];
+  if (JOURNAL.muscular_rpe > 0) jTags.push(`RPE ${JOURNAL.muscular_rpe}/10`);
+  if (JOURNAL.creatine) jTags.push("Creatina");
+  if (JOURNAL.protein) jTags.push("Proteína");
+  if (jTags.length > 0) {
+    document.getElementById("journalSummarySub").innerText = "Hoy: " + jTags.join(" • ");
+  }
+
   document.getElementById("coachHead").innerText = TODAY.coach_title;
   document.getElementById("coachBody").innerText = TODAY.coach_msg;
   document.getElementById("homeCals").innerText = `${TODAY.calories.toLocaleString()} kcal`;
 
+  // ORBE HEALTHSPAN EN HOME
+  document.getElementById("bioHrvInline").innerText = `HRV: ${TODAY.hrv || '--'} ms`;
   if (TODAY.bio_age > 0) {
     const diffStr = TODAY.age_diff >= 0 ? `${TODAY.age_diff} años más joven` : `${Math.abs(TODAY.age_diff)} años mayor`;
-    document.getElementById("homeBioAge").innerHTML = `${TODAY.bio_age.toFixed(1)} <span style="font-size:12px; font-weight:600; color:#9ca3af;">años</span>`;
-    document.getElementById("homeBioDiff").innerText = diffStr;
-    document.getElementById("homePace").innerText = TODAY.pace_of_aging.toFixed(1) + "x";
-
     document.getElementById("orbAgeNum").innerText = TODAY.bio_age.toFixed(1);
     document.getElementById("orbAgeDelta").innerText = diffStr;
     document.getElementById("orbPaceVal").innerText = TODAY.pace_of_aging.toFixed(1) + "x";
     const pctNeedle = Math.max(5, Math.min(95, ((TODAY.pace_of_aging - 0.4) / 1.4) * 100));
     document.getElementById("orbNeedle").style.left = pctNeedle + "%";
   }
-  document.getElementById("bioRhr").innerHTML = `${TODAY.rhr || '--'} <span style="font-size:12px; color:#7c8496;">bpm</span>`;
-  document.getElementById("bioRhrAvg").innerText = `Prom. histórico: ${AVERAGES.avg_rhr || '--'} bpm`;
-  document.getElementById("bioHrv").innerHTML = `${TODAY.hrv || '--'} <span style="font-size:12px; color:#7c8496;">ms</span>`;
 
-  // Actividades + Entrenamiento de Fuerza del Journal
+  // ACTIVIDADES
   const actBox = document.getElementById("homeActivities");
   let actMarkup = "";
   if (TODAY.sleep_hours > 0) {
@@ -838,7 +1064,7 @@
           <div class="strain-tag" style="background:#7dd3fc; color:#050608;">☾ ${TODAY.sleep_hours}h</div>
           <div style="font-size:13px; font-weight:800;">SLEEP</div>
         </div>
-        <div style="font-size:11px; color:#7c8496;">${TODAY.sleep_score}% score</div>
+        <div style="font-family:var(--font-mono); font-size:11px; color:#737b8c;">${TODAY.sleep_score}%</div>
       </div>`;
   }
   if (JOURNAL.muscular_rpe > 0) {
@@ -847,11 +1073,11 @@
         <div style="display:flex; align-items:center; gap:12px;">
           <div class="strain-tag">🏋️ ${TODAY.muscular_strain.toFixed(1)}</div>
           <div>
-            <div style="font-size:13px; font-weight:800;">CARGA MUSCULAR (JOURNAL)</div>
-            <div style="font-size:11px; color:#7c8496;">Esfuerzo percibido RPE ${JOURNAL.muscular_rpe}/10</div>
+            <div style="font-size:13px; font-weight:800;">CARGA MUSCULAR</div>
+            <div style="font-size:11px; color:#737b8c;">Esfuerzo percibido RPE ${JOURNAL.muscular_rpe}/10</div>
           </div>
         </div>
-        <div style="font-size:11px; color:#38bdf8;">Hoy</div>
+        <div style="font-size:11px; color:#38bdf8; font-weight:700;">Hoy</div>
       </div>`;
   }
   if (TODAY.activities && TODAY.activities.length > 0) {
@@ -862,19 +1088,19 @@
             <div class="strain-tag">⚡ ${a.strain}</div>
             <div>
               <div style="font-size:13px; font-weight:800;">${a.name.toUpperCase()}</div>
-              <div style="font-size:11px; color:#7c8496;">${a.duration} min • ${a.avg_hr} bpm</div>
+              <div style="font-size:11px; color:#737b8c;">${a.duration} min • ${a.avg_hr} bpm</div>
             </div>
           </div>
-          <div style="font-size:11px; color:#7c8496;">${a.time || 'Hoy'}</div>
+          <div style="font-family:var(--font-mono); font-size:11px; color:#737b8c;">${a.time || 'Hoy'}</div>
         </div>`;
     });
   }
   if (!actMarkup) {
-    actMarkup = `<div style="text-align:center; padding:16px; margin-top:8px; color:#646c7e; font-size:12px; border:1px dashed rgba(255,255,255,0.08); border-radius:12px;">Sin sesiones registradas hoy. Abre el panel "Journal & Pesas" abajo para registrar tu entrenamiento.</div>`;
+    actMarkup = `<div style="text-align:center; padding:16px; margin-top:8px; color:#646c7e; font-size:12px; border:1px dashed rgba(255,255,255,0.08); border-radius:12px;">Sin sesiones registradas hoy.</div>`;
   }
   actBox.innerHTML = actMarkup;
 
-  // Plan & Promedios
+  // TRENDS & PROMEDIOS
   document.getElementById("planCurrentStrain").innerText = TODAY.strain.toFixed(1);
   document.getElementById("strainBreakdown").innerText = ` (Cardio ${TODAY.cardio_strain} + Pesas ${TODAY.muscular_strain})`;
   document.getElementById("planTargetRange").innerText = `${TODAY.target_strain_min.toFixed(1)} - ${TODAY.target_strain_max.toFixed(1)}`;
@@ -893,7 +1119,6 @@
   document.getElementById("avgStepsVal").innerText = `${(AVERAGES.avg_steps || 0).toLocaleString()}`;
   document.getElementById("avgCalsVal").innerText = `${(AVERAGES.avg_calories || 0).toLocaleString()}`;
 
-  // GRÁFICA SEMANAL (STRAIN VS RECOVERY)
   function drawTrendChart() {
     const c = document.getElementById("trendChart");
     if (!c) return;
@@ -902,7 +1127,6 @@
     const h = c.height;
     ctx.clearRect(0, 0, w, h);
 
-    // Construir últimos 7 días
     const map = {};
     HISTORY.forEach(r => map[r.date_str] = r);
     map[TODAY.date_str] = TODAY;
@@ -923,7 +1147,6 @@
     const plotH = h - padY * 2;
     const stepX = plotW / 6;
 
-    // Líneas guía
     ctx.strokeStyle = "rgba(255,255,255,0.06)";
     ctx.lineWidth = 1;
     [0, 0.5, 1].forEach(t => {
@@ -931,20 +1154,18 @@
       ctx.beginPath(); ctx.moveTo(padX, y); ctx.lineTo(w - padX, y); ctx.stroke();
     });
 
-    // Barras de Strain (0 - 21)
     days.forEach((d, idx) => {
       const x = padX + idx * stepX;
       const barH = (d.strain / 21) * plotH;
       ctx.fillStyle = "rgba(0, 145, 255, 0.35)";
       ctx.fillRect(x - 10, padY + plotH - barH, 20, barH);
 
-      ctx.fillStyle = "#7c8496";
-      ctx.font = "10px sans-serif";
+      ctx.fillStyle = "#737b8c";
+      ctx.font = "10px 'JetBrains Mono', monospace";
       ctx.textAlign = "center";
       ctx.fillText(d.lbl, x, h - 5);
     });
 
-    // Línea de Recovery (0 - 100%)
     ctx.strokeStyle = "#16e065";
     ctx.lineWidth = 2.5;
     ctx.beginPath();
@@ -963,7 +1184,6 @@
     });
   }
 
-  // CALENDARIO
   function buildCalendar() {
     const now = new Date();
     const year = now.getFullYear();
@@ -1034,28 +1254,28 @@
   for (let i = 0; i < 180; i++) {
     pts.push({
       a: Math.random() * Math.PI * 2,
-      r: 66 + Math.random() * 38,
+      r: 62 + Math.random() * 36,
       s: (0.002 + Math.random() * 0.005) * (Math.random() > 0.5 ? 1 : -1),
-      sz: 0.9 + Math.random() * 2.3,
+      sz: 0.9 + Math.random() * 2.2,
       al: 0.25 + Math.random() * 0.75
     });
   }
 
   function renderOrb() {
-    ctx.clearRect(0, 0, 230, 230);
-    const g = ctx.createRadialGradient(115, 115, 54, 115, 115, 108);
+    ctx.clearRect(0, 0, 220, 220);
+    const g = ctx.createRadialGradient(110, 110, 50, 110, 110, 102);
     g.addColorStop(0, "rgba(22, 224, 101, 0.01)");
-    g.addColorStop(0.58, "rgba(22, 224, 101, 0.30)");
+    g.addColorStop(0.58, "rgba(22, 224, 101, 0.32)");
     g.addColorStop(1, "rgba(22, 224, 101, 0.0)");
     ctx.fillStyle = g;
     ctx.beginPath();
-    ctx.arc(115, 115, 108, 0, Math.PI * 2);
+    ctx.arc(110, 110, 102, 0, Math.PI * 2);
     ctx.fill();
 
     pts.forEach(p => {
       p.a += p.s;
-      const x = 115 + Math.cos(p.a) * p.r;
-      const y = 115 + Math.sin(p.a) * p.r;
+      const x = 110 + Math.cos(p.a) * p.r;
+      const y = 110 + Math.sin(p.a) * p.r;
       ctx.fillStyle = `rgba(52, 245, 130, ${p.al})`;
       ctx.beginPath();
       ctx.arc(x, y, p.sz, 0, Math.PI * 2);
