@@ -1,5 +1,5 @@
 import requests
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 ACTIVITY_MAP = {
     8: "Running",
@@ -101,9 +101,12 @@ def fetch_live_wearable_data(secrets_dict, query_params=None):
         if wh_data:
             return wh_data
 
-    today_str = datetime.now().strftime("%Y-%m-%d")
-    token = get_google_fit_token(secrets_dict)
+    # Hora local Sinaloa (UTC-7)
+    local_tz = timezone(timedelta(hours=-7))
+    now_local = datetime.now(local_tz)
+    today_str = now_local.strftime("%Y-%m-%d")
 
+    token = get_google_fit_token(secrets_dict)
     if not token:
         return {
             "date_str": today_str,
@@ -120,12 +123,12 @@ def fetch_live_wearable_data(secrets_dict, query_params=None):
         }
 
     headers = {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
-    now = datetime.now(timezone.utc)
-    start_of_day = now.replace(hour=0, minute=0, second=0, microsecond=0)
+    now_utc = datetime.now(timezone.utc)
+    start_of_day_local = now_local.replace(hour=0, minute=0, second=0, microsecond=0)
+    start_ms = int(start_of_day_local.astimezone(timezone.utc).timestamp() * 1000)
+    end_ms = int(now_utc.timestamp() * 1000)
 
-    start_ms = int(start_of_day.timestamp() * 1000)
-    end_ms = int(now.timestamp() * 1000)
-
+    # 1. Pasos, calorías y pulso del día de hoy (en hora local)
     agg_body = {
         "aggregateBy": [
             {"dataTypeName": "com.google.step_count.delta"},
@@ -143,7 +146,7 @@ def fetch_live_wearable_data(secrets_dict, query_params=None):
             "https://www.googleapis.com/fitness/v1/users/me/dataset:aggregate",
             headers=headers,
             json=agg_body,
-            timeout=8,
+            timeout=10,
         )
         if agg_resp.status_code == 200:
             buckets = agg_resp.json().get("bucket", [])
@@ -160,33 +163,41 @@ def fetch_live_wearable_data(secrets_dict, query_params=None):
     except Exception:
         pass
 
+    # 2. Sueño y entrenamientos buscando desde las últimas 24 horas (para atrapar el sueño de anoche)
     activities = []
     sleep_minutes = 0
+    sleep_start_utc = (now_local - timedelta(hours=24)).astimezone(timezone.utc)
     try:
         sess_resp = requests.get(
-            f"https://www.googleapis.com/fitness/v1/users/me/sessions?startTime={start_of_day.isoformat()}&endTime={now.isoformat()}",
+            f"https://www.googleapis.com/fitness/v1/users/me/sessions?startTime={sleep_start_utc.isoformat()}&endTime={now_utc.isoformat()}",
             headers=headers,
-            timeout=8,
+            timeout=10,
         )
         if sess_resp.status_code == 200:
             for s in sess_resp.json().get("session", []):
                 act_type = s.get("activityType", 0)
-                dur_min = int((int(s["endTimeMillis"]) - int(s["startTimeMillis"])) / 60000)
+                s_start_ms = int(s["startTimeMillis"])
+                s_end_ms = int(s["endTimeMillis"])
+                dur_min = int((s_end_ms - s_start_ms) / 60000)
                 if dur_min <= 0:
                     continue
                 if act_type == 72:
-                    sleep_minutes += dur_min
+                    # Solo suma el sueño que terminó hoy (hora local)
+                    end_local = datetime.fromtimestamp(s_end_ms / 1000, tz=local_tz)
+                    if end_local.date() == now_local.date():
+                        sleep_minutes += dur_min
                 else:
-                    name = s.get("name") or ACTIVITY_MAP.get(act_type, "Entrenamiento")
-                    est_hr = 155 if act_type in [8, 25, 97, 57] else 128
-                    act_strain = round(min(21.0, ((dur_min * (est_hr / 100)) ** 0.5) * 1.15), 1)
-                    activities.append({
-                        "name": name,
-                        "duration": dur_min,
-                        "avg_hr": est_hr,
-                        "strain": act_strain,
-                        "time": datetime.fromtimestamp(int(s["startTimeMillis"]) / 1000).strftime("%H:%M"),
-                    })
+                    if s_start_ms >= start_ms:
+                        name = s.get("name") or ACTIVITY_MAP.get(act_type, "Entrenamiento")
+                        est_hr = 155 if act_type in [8, 25, 97, 57] else 128
+                        act_strain = round(min(21.0, ((dur_min * (est_hr / 100)) ** 0.5) * 1.15), 1)
+                        activities.append({
+                            "name": name,
+                            "duration": dur_min,
+                            "avg_hr": est_hr,
+                            "strain": act_strain,
+                            "time": datetime.fromtimestamp(s_start_ms / 1000, tz=local_tz).strftime("%H:%M"),
+                        })
     except Exception:
         pass
 
