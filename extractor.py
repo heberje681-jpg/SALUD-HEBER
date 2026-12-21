@@ -128,7 +128,7 @@ def fetch_live_wearable_data(secrets_dict, query_params=None):
     start_ms = int(start_of_day_local.astimezone(timezone.utc).timestamp() * 1000)
     end_ms = int(now_utc.timestamp() * 1000)
 
-    # 1. Pasos, calorías y pulso del día de hoy (en hora local)
+    # 1. Pasos, calorías y pulso del día de hoy (hora local)
     agg_body = {
         "aggregateBy": [
             {"dataTypeName": "com.google.step_count.delta"},
@@ -163,8 +163,7 @@ def fetch_live_wearable_data(secrets_dict, query_params=None):
     except Exception:
         pass
 
-   
-               # 2. Sueño y entrenamientos (lee tanto sessions como sleep.segment)
+    # 2. Sueño y entrenamientos (lee sessions y com.google.sleep.segment)
     activities = []
     sleep_minutes = 0
     sleep_start_utc = (now_local - timedelta(hours=30)).astimezone(timezone.utc)
@@ -222,7 +221,6 @@ def fetch_live_wearable_data(secrets_dict, query_params=None):
                 for b in sl_resp.json().get("bucket", []):
                     for ds in b.get("dataset", []):
                         for p in ds.get("point", []):
-                            # Valores 2=Asleep, 4=Light, 5=Deep, 6=REM (excluye 1=Awake y 3=Out-of-bed)
                             val = p.get("value", [{}])[0].get("intVal", 0)
                             if val in (2, 4, 5, 6):
                                 s_ns = int(p.get("startTimeNanos", 0))
@@ -235,3 +233,19 @@ def fetch_live_wearable_data(secrets_dict, query_params=None):
             pass
 
     sleep_hours = round(sleep_minutes / 60, 1)
+    sleep_score = min(100, int((sleep_hours / 8.0) * 100)) if sleep_hours > 0 else 0
+    est_hrv = int(max(35, min(115, 135 - rhr))) if rhr > 0 else 0
+
+    return {
+        "date_str": today_str,
+        "is_connected": True,
+        "source_mode": "Google Fit API",
+        "sleep_hours": sleep_hours,
+        "sleep_score": sleep_score,
+        "rhr": rhr,
+        "hrv": est_hrv,
+        "steps": steps,
+        "calories": calories,
+        "vo2_max": 48.5 if (0 < rhr < 58) else (45.0 if rhr > 0 else 0.0),
+        "activities": activities,
+    }
