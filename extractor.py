@@ -163,10 +163,14 @@ def fetch_live_wearable_data(secrets_dict, query_params=None):
     except Exception:
         pass
 
-    # 2. Sueño y entrenamientos buscando desde las últimas 24 horas (para atrapar el sueño de anoche)
+   
+               # 2. Sueño y entrenamientos (lee tanto sessions como sleep.segment)
     activities = []
     sleep_minutes = 0
-    sleep_start_utc = (now_local - timedelta(hours=24)).astimezone(timezone.utc)
+    sleep_start_utc = (now_local - timedelta(hours=30)).astimezone(timezone.utc)
+    sleep_start_ms = int(sleep_start_utc.timestamp() * 1000)
+
+    # 2A. Intentar por sessions (activityType == 72)
     try:
         sess_resp = requests.get(
             f"https://www.googleapis.com/fitness/v1/users/me/sessions?startTime={sleep_start_utc.isoformat()}&endTime={now_utc.isoformat()}",
@@ -182,7 +186,6 @@ def fetch_live_wearable_data(secrets_dict, query_params=None):
                 if dur_min <= 0:
                     continue
                 if act_type == 72:
-                    # Solo suma el sueño que terminó hoy (hora local)
                     end_local = datetime.fromtimestamp(s_end_ms / 1000, tz=local_tz)
                     if end_local.date() == now_local.date():
                         sleep_minutes += dur_min
@@ -201,20 +204,34 @@ def fetch_live_wearable_data(secrets_dict, query_params=None):
     except Exception:
         pass
 
-    sleep_hours = round(sleep_minutes / 60, 1)
-    sleep_score = min(100, int((sleep_hours / 8.0) * 100)) if sleep_hours > 0 else 0
-    est_hrv = int(max(35, min(115, 135 - rhr))) if rhr > 0 else 0
+    # 2B. Si sessions dio 0, leer directamente com.google.sleep.segment
+    if sleep_minutes == 0:
+        try:
+            sleep_body = {
+                "aggregateBy": [{"dataTypeName": "com.google.sleep.segment"}],
+                "startTimeMillis": sleep_start_ms,
+                "endTimeMillis": end_ms,
+            }
+            sl_resp = requests.post(
+                "https://www.googleapis.com/fitness/v1/users/me/dataset:aggregate",
+                headers=headers,
+                json=sleep_body,
+                timeout=10,
+            )
+            if sl_resp.status_code == 200:
+                for b in sl_resp.json().get("bucket", []):
+                    for ds in b.get("dataset", []):
+                        for p in ds.get("point", []):
+                            # Valores 2=Asleep, 4=Light, 5=Deep, 6=REM (excluye 1=Awake y 3=Out-of-bed)
+                            val = p.get("value", [{}])[0].get("intVal", 0)
+                            if val in (2, 4, 5, 6):
+                                s_ns = int(p.get("startTimeNanos", 0))
+                                e_ns = int(p.get("endTimeNanos", 0))
+                                dur_m = (e_ns - s_ns) / 60000000000
+                                end_local = datetime.fromtimestamp(e_ns / 1e9, tz=local_tz)
+                                if end_local.date() == now_local.date() and dur_m > 0:
+                                    sleep_minutes += int(dur_m)
+        except Exception:
+            pass
 
-    return {
-        "date_str": today_str,
-        "is_connected": True,
-        "source_mode": "Google Fit API",
-        "sleep_hours": sleep_hours,
-        "sleep_score": sleep_score,
-        "rhr": rhr,
-        "hrv": est_hrv,
-        "steps": steps,
-        "calories": calories,
-        "vo2_max": 48.5 if (0 < rhr < 58) else (45.0 if rhr > 0 else 0.0),
-        "activities": activities,
-    }
+    sleep_hours = round(sleep_minutes / 60, 1)
