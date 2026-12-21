@@ -56,12 +56,49 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
+
+def _get_saved_today_record(history_records, today_str):
+    """Busca el registro guardado de hoy en Neon PostgreSQL."""
+    for rec in (history_records or []):
+        if str(rec.get("date", ""))[:10] == today_str:
+            return rec
+    return {}
+
+
 def main():
     today_str = datetime.now().strftime("%Y-%m-%d")
     raw_data = fetch_live_wearable_data(st.secrets, st.query_params)
     saved_journal = get_journal_for_date(today_str, st.secrets)
+    history_records = get_all_history(st.secrets)
+    saved_today = _get_saved_today_record(history_records, today_str)
 
-    # Capturar guardado desde el Bottom-Sheet nativo HTML
+    # 1. Detectar si esta petición viene del webhook de MacroDroid
+    expected_key = st.secrets.get("webhook", {}).get("api_key", "")
+    incoming_key = st.query_params.get("key", "")
+    is_webhook_call = bool(expected_key and incoming_key == expected_key and "rhr" in st.query_params)
+
+    # 2. Proteger RHR (y pasos/calorías/sueño): si Google Fit manda 0 pero Neon ya tiene un valor real hoy, conservarlo
+    if not is_webhook_call:
+        if (raw_data.get("rhr", 0) or 0) <= 0 and (saved_today.get("rhr", 0) or 0) > 0:
+            raw_data["rhr"] = saved_today["rhr"]
+            if not raw_data.get("source") or "Google Fit" in str(raw_data.get("source", "")):
+                raw_data["source"] = "Google Fit + Webhook (Neon)"
+        if (raw_data.get("steps", 0) or 0) <= 0 and (saved_today.get("steps", 0) or 0) > 0:
+            raw_data["steps"] = saved_today["steps"]
+        if (raw_data.get("active_calories", 0) or 0) <= 0 and (saved_today.get("active_calories", 0) or 0) > 0:
+            raw_data["active_calories"] = saved_today["active_calories"]
+        if (raw_data.get("sleep_hours", 0) or 0) <= 0 and (saved_today.get("sleep_hours", 0) or 0) > 0:
+            raw_data["sleep_hours"] = saved_today["sleep_hours"]
+    else:
+        # Si viene de MacroDroid, asegurar que no borre pasos/calorías/sueño que ya estaban hoy en Neon
+        if (raw_data.get("steps", 0) or 0) <= 0 and (saved_today.get("steps", 0) or 0) > 0:
+            raw_data["steps"] = saved_today["steps"]
+        if (raw_data.get("active_calories", 0) or 0) <= 0 and (saved_today.get("active_calories", 0) or 0) > 0:
+            raw_data["active_calories"] = saved_today["active_calories"]
+        if (raw_data.get("sleep_hours", 0) or 0) <= 0 and (saved_today.get("sleep_hours", 0) or 0) > 0:
+            raw_data["sleep_hours"] = saved_today["sleep_hours"]
+
+    # 3. Capturar guardado desde el Bottom-Sheet nativo HTML
     if st.query_params.get("save_journal") == "1":
         new_j = {
             "muscular_rpe": int(st.query_params.get("rpe", 0)),
@@ -82,13 +119,16 @@ def main():
     phys = compute_physiology(raw_data, journal=saved_journal, chronological_age=23.0)
     today_payload = {**raw_data, **phys, **saved_journal}
 
-    if raw_data.get("is_connected") or saved_journal.get("muscular_rpe", 0) > 0:
+    # 4. Guardar siempre que haya webhook válido, conexión real o journal capturado
+    if is_webhook_call or raw_data.get("is_connected") or saved_journal.get("muscular_rpe", 0) > 0:
         upsert_daily_record({
             **today_payload,
             "activities_json": json.dumps(raw_data.get("activities", []))
         }, st.secrets)
+        # Refrescar historial después de guardar el webhook para que el UI muestre el dato al instante
+        if is_webhook_call:
+            history_records = get_all_history(st.secrets)
 
-    history_records = get_all_history(st.secrets)
     averages = get_historical_averages(st.secrets)
 
     full_state = {
@@ -101,6 +141,7 @@ def main():
     html_template = Path("templates/whoop_ui.html").read_text(encoding="utf-8")
     rendered_html = html_template.replace("__PAYLOAD_JSON__", json.dumps(full_state))
     components.html(rendered_html, height=1060, scrolling=True)
+
 
 if __name__ == "__main__":
     main()
