@@ -163,6 +163,33 @@ def fetch_live_wearable_data(secrets_dict, query_params=None):
     except Exception:
         pass
 
+    # 1B. Si hoy no llegaron lecturas de pulso, buscar el RHR en las últimas 24h
+    if rhr == 0:
+        try:
+            hr_start_ms = int((now_local - timedelta(hours=24)).astimezone(timezone.utc).timestamp() * 1000)
+            hr_body = {
+                "aggregateBy": [{"dataTypeName": "com.google.heart_rate.bpm"}],
+                "bucketByTime": {"durationMillis": max(60000, end_ms - hr_start_ms)},
+                "startTimeMillis": hr_start_ms,
+                "endTimeMillis": end_ms,
+            }
+            hr_resp = requests.post(
+                "https://www.googleapis.com/fitness/v1/users/me/dataset:aggregate",
+                headers=headers,
+                json=hr_body,
+                timeout=10,
+            )
+            if hr_resp.status_code == 200:
+                buckets = hr_resp.json().get("bucket", [])
+                if buckets:
+                    pts = buckets[0].get("dataset", [{}])[0].get("point", [])
+                    hr_vals = [p["value"][0].get("fpVal", 0) for p in pts]
+                    valid_hr = [v for v in hr_vals if v > 32]
+                    if valid_hr:
+                        rhr = int(min(valid_hr))
+        except Exception:
+            pass
+
     # 2. Sueño y entrenamientos (lee sessions y com.google.sleep.segment)
     activities = []
     sleep_minutes = 0
